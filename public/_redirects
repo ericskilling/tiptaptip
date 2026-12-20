@@ -1,1 +1,4 @@
-/feed/	https://tiptaptip.com/feed/podcast.xml	301
+/feed/	/feed/podcast.xml	301
+/feed/podcast	/feed/podcast.xml	301
+/feed/podcast/	/feed/podcast.xml	301
+/feed/podcast/index.xml	/feed/podcast.xml	301

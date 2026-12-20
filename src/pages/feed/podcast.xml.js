@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 
 async function getFileSize(url) {
   try {
-    const response = await fetch(url);
+    const response = await fetch(url, { method: 'HEAD', redirect: 'follow' });
     const contentLength = response.headers.get('content-length');
     return contentLength ? parseInt(contentLength, 10) : 0;
   } catch {
@@ -28,13 +28,11 @@ export async function GET() {
             pubDate: new Date(e.data.date),
             ...(description ? { description } : {}),
             link: `${siteUrl}/episodes/${e.id}/`,
-            ...(length > 0 ? {
-              enclosure: {
-                url: e.data.podcast_file,
-                length,
-                type: 'audio/mpeg',
-              },
-            } : {}),
+            enclosure: {
+              url: e.data.podcast_file,
+              length: length || 0,
+              type: 'audio/mpeg',
+            },
           };
         })
     )
@@ -55,11 +53,14 @@ export async function GET() {
     items,
     xmlns: {
       itunes: 'http://www.itunes.com/dtds/podcast-1.0.dtd',
+      atom: 'http://www.w3.org/2005/Atom',
     },
     customData: `
       <language>en-us</language>
-      <itunes:author>Eric & Rachelle</itunes:author>
+      <atom:link href="https://tiptaptip.com/feed/podcast.xml" rel="self" type="application/rss+xml" />
+      <itunes:author>Eric &amp; Rachelle</itunes:author>
       <itunes:summary>A podcast about technology, geek culture, and Eurovision.</itunes:summary>
+      <itunes:type>episodic</itunes:type>
       <itunes:owner>
         <itunes:name>Tip Tap Tip</itunes:name>
         <itunes:email>hello@tiptaptip.com</itunes:email>
@@ -68,7 +69,7 @@ export async function GET() {
       <itunes:image href="https://tiptaptip.com/images/canadavision.jpg" />
       <itunes:category text="Comedy" />
       <itunes:category text="Technology" />
-      <itunes:category text="Society & Culture" />
+      <itunes:category text="Society &amp; Culture" />
     `,
   });
 }
